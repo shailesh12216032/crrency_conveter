@@ -1,0 +1,150 @@
+<html>
+<head>
+    <title>Live Currency Converter</title>
+    <style>
+        * {
+            font-family: "Segoe UI", sans-serif;
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .box {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 400px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+        h1 {
+            font-size: 28px;
+            color: #222;
+            margin-bottom: 20px;
+        }
+        input[type="number"] {
+            width: 90%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .radio-group {
+            margin: 15px 0;
+        }
+        .radio-group label {
+            display: inline-block;
+            margin: 0 10px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+        .radio-group input {
+            display: none;
+        }
+        .radio-group input:checked + label {
+            background: #222;
+            color: white;
+            transform: scale(1.1);
+        }
+        input[type="submit"] {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        input[type="submit"]:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+            transform: scale(1.05);
+        }
+        #msg {
+            margin-top: 25px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #222;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s;
+        }
+        #msg.show {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <script>
+        function convert(event) {
+            event.preventDefault();
+
+            let amt = document.getElementById("amt");
+            let msg = document.getElementById("msg");
+
+            if (amt.value === "") {
+                alert("Please enter amount");
+                msg.innerHTML = "";
+                amt.focus();
+                return;
+            }
+            let currency = document.querySelector("input[name='cur']:checked");
+            if (!currency) {
+                alert("Please select a currency");
+                return;
+            }
+
+            let selectedCurrency = currency.value;
+            let url = "https://api.exchangerate-api.com/v4/latest/" + selectedCurrency;
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    let rate = data["rates"]["INR"];
+                    let a = parseFloat(amt.value);
+                    let r = a * rate;
+                    let ans = "₹ " + r.toFixed(2);
+                    msg.innerHTML = ans;
+                    msg.classList.add("show");
+                })
+                .catch(err => {
+                    msg.innerHTML = "Issue " + err;
+                    msg.classList.add("show");
+                });
+        }
+    </script>
+</head>
+<body>
+    <div class="box">
+        <h1>💱 Live Currency Converter</h1>
+        <form onsubmit="convert(event)">
+            <input type="number" step="any" id="amt" placeholder="Enter amount in selected currency" /><br>
+
+            <div class="radio-group">
+                <input type="radio" id="sgd" name="cur" value="SGD"><label for="sgd">SGD</label>
+                <input type="radio" id="myr" name="cur" value="MYR"><label for="myr">MYR</label>
+                <input type="radio" id="thb" name="cur" value="THB"><label for="thb">THB</label>
+            </div>
+
+            <input type="submit" value="Convert to INR" />
+        </form>
+        <h2 id="msg"></h2>
+    </div>
+</body>
+</html>
